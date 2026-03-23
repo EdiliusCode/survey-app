@@ -8,7 +8,7 @@ import 'services/localization_service.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // Configuration de la barre d'état
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
@@ -16,13 +16,13 @@ void main() {
       statusBarIconBrightness: Brightness.light,
     ),
   );
-  
+
   // Orientation portrait uniquement
   SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
-  
+
   runApp(const SurveyApp());
 }
 
@@ -31,8 +31,10 @@ class SurveyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localizationService = LocalizationService();
+
     return ValueListenableBuilder<Locale>(
-      valueListenable: LocalizationService().localeNotifier,
+      valueListenable: localizationService.localeNotifier,
       builder: (context, locale, child) {
         return MaterialApp(
           title: 'Novarea Survey',
@@ -44,10 +46,7 @@ class SurveyApp extends StatelessWidget {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          supportedLocales: const [
-            Locale('fr', 'FR'),
-            Locale('en', 'US'),
-          ],
+          supportedLocales: localizationService.supportedLocales,
           home: const SplashWrapper(),
         );
       },
@@ -74,8 +73,10 @@ class _SplashWrapperState extends State<SplashWrapper> {
   @override
   Widget build(BuildContext context) {
     if (_showSplash) {
+      //lancement du SplashScreen
       return SplashScreen(onComplete: _onSplashComplete);
     }
+    //HomeScreen a la fin du SplashScreen
     return const HomeScreen();
   }
 }

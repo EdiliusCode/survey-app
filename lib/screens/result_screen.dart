@@ -51,29 +51,35 @@ class _ResultScreenState extends State<ResultScreen> {
 
   Future<void> _sendEmail() async {
     setState(() => _isSendingEmail = true);
-    
+
     try {
       bool success = await EmailService.sendSurveyEmail(
         departmentName: widget.departmentName,
         filePath: widget.filePath,
         recipient: EmailService.recipientEmail,
       );
-      
+
       if (mounted) {
         final isEnglish = LocalizationService().isEnglish;
         if (success) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(isEnglish ? 'Email sent successfully!' : 'Email envoyé avec succès!'),
+              content: Text(
+                isEnglish
+                    ? 'Email sent successfully!'
+                    : 'Email envoyé avec succès!',
+              ),
               backgroundColor: AppTheme.successColor,
             ),
           );
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(isEnglish 
-                  ? 'Error sending email. Please check SMTP configuration.'
-                  : 'Erreur lors de l\'envoi de l\'email. Veuillez vérifier la configuration SMTP.'),
+              content: Text(
+                isEnglish
+                    ? 'Error sending email. Please check SMTP configuration.'
+                    : 'Erreur lors de l\'envoi de l\'email. Veuillez vérifier la configuration SMTP.',
+              ),
               backgroundColor: AppTheme.errorColor,
             ),
           );
@@ -83,7 +89,9 @@ class _ResultScreenState extends State<ResultScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${LocalizationService().isEnglish ? "Error" : "Erreur"}: $e'),
+            content: Text(
+              '${LocalizationService().isEnglish ? "Error" : "Erreur"}: $e',
+            ),
             backgroundColor: AppTheme.errorColor,
           ),
         );
@@ -97,18 +105,21 @@ class _ResultScreenState extends State<ResultScreen> {
 
   Future<void> _shareFile() async {
     setState(() => _isSharing = true);
-    
+
     try {
       await Share.shareXFiles(
         [XFile(widget.filePath)],
         subject: 'Survey ${widget.departmentName}',
-        text: 'Survey du département ${widget.departmentName} - Novarea Textiles TOGO',
+        text:
+            'Survey du département ${widget.departmentName} - Novarea Textiles TOGO',
       );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${LocalizationService().isEnglish ? "Error sharing" : "Erreur lors du partage"}: $e'),
+            content: Text(
+              '${LocalizationService().isEnglish ? "Error sharing" : "Erreur lors du partage"}: $e',
+            ),
             backgroundColor: AppTheme.errorColor,
           ),
         );
@@ -122,7 +133,7 @@ class _ResultScreenState extends State<ResultScreen> {
 
   void _showSurveySummary() {
     final isEnglish = LocalizationService().isEnglish;
-    
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -167,9 +178,8 @@ class _ResultScreenState extends State<ResultScreen> {
                     Expanded(
                       child: Text(
                         isEnglish ? 'Survey Summary' : 'Résumé du Survey',
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: Theme.of(context).textTheme.headlineSmall
+                            ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                     ),
                     IconButton(
@@ -188,7 +198,7 @@ class _ResultScreenState extends State<ResultScreen> {
                   itemBuilder: (context, index) {
                     final question = widget.questions[index];
                     final answer = widget.answers[question.id] ?? 'Non répondu';
-                    
+
                     return Container(
                       margin: const EdgeInsets.only(bottom: 12),
                       padding: const EdgeInsets.all(16),
@@ -203,7 +213,10 @@ class _ResultScreenState extends State<ResultScreen> {
                           Row(
                             children: [
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
                                 decoration: BoxDecoration(
                                   gradient: AppTheme.primaryGradient,
                                   borderRadius: BorderRadius.circular(8),
@@ -251,9 +264,10 @@ class _ResultScreenState extends State<ResultScreen> {
                           ),
                         ],
                       ),
-                    )
-                    .animate()
-                    .fadeIn(duration: 300.ms, delay: (index * 50).ms);
+                    ).animate().fadeIn(
+                      duration: 300.ms,
+                      delay: (index * 50).ms,
+                    );
                   },
                 ),
               ),
@@ -267,14 +281,19 @@ class _ResultScreenState extends State<ResultScreen> {
   @override
   Widget build(BuildContext context) {
     final isEnglish = LocalizationService().isEnglish;
-    
+
     return Scaffold(
       body: Column(
         children: [
           // En-tête succès moderne
           Container(
             width: double.infinity,
-            padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 40, 20, 50),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              MediaQuery.of(context).padding.top + 20,
+              20,
+              40,
+            ),
             decoration: BoxDecoration(
               gradient: AppTheme.successGradient,
               borderRadius: const BorderRadius.only(
@@ -291,67 +310,119 @@ class _ResultScreenState extends State<ResultScreen> {
             ),
             child: Column(
               children: [
+                // Row for language toggle
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    GestureDetector(
+                      onTap: () => LocalizationService().toggleLanguage(),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.3),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.language,
+                              color: Colors.white,
+                              size: 18,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              isEnglish ? 'FR' : 'EN',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Icon(
+                              Icons.swap_horiz,
+                              color: Colors.white.withValues(alpha: 0.7),
+                              size: 16,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
                 // Icône de succès animée
                 Container(
-                  width: 100,
-                  height: 100,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.2),
-                        blurRadius: 25,
-                        offset: const Offset(0, 10),
+                      width: 80,
+                      height: 80,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.2),
+                            blurRadius: 25,
+                            offset: const Offset(0, 10),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.check_circle,
-                    color: AppTheme.successColor,
-                    size: 60,
-                  ),
-                )
-                .animate()
-                .scale(
-                  begin: const Offset(0, 0),
-                  end: const Offset(1, 1),
-                  duration: 600.ms,
-                  curve: Curves.elasticOut,
-                )
-                .then()
-                .shimmer(duration: 1500.ms, color: Colors.white.withValues(alpha: 0.3)),
-                
+                      child: const Icon(
+                        Icons.check_circle,
+                        color: AppTheme.successColor,
+                        size: 50,
+                      ),
+                    )
+                    .animate()
+                    .scale(
+                      begin: const Offset(0, 0),
+                      end: const Offset(1, 1),
+                      duration: 600.ms,
+                      curve: Curves.elasticOut,
+                    )
+                    .then()
+                    .shimmer(
+                      duration: 1500.ms,
+                      color: Colors.white.withValues(alpha: 0.3),
+                    ),
+
                 const SizedBox(height: 24),
-                
+
                 Text(
-                  isEnglish ? 'Survey Submitted!' : 'Survey Soumis!',
-                  style: const TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                )
-                .animate()
-                .fadeIn(duration: 400.ms, delay: 300.ms)
-                .slideY(begin: 0.2, end: 0),
-                
+                      isEnglish ? 'Survey Submitted!' : 'Survey Soumis!',
+                      style: const TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    )
+                    .animate()
+                    .fadeIn(duration: 400.ms, delay: 300.ms)
+                    .slideY(begin: 0.2, end: 0),
+
                 const SizedBox(height: 8),
-                
+
                 Text(
                   '${isEnglish ? "Department" : "Département"}: ${widget.departmentName}',
                   style: TextStyle(
                     fontSize: 16,
                     color: Colors.white.withValues(alpha: 0.9),
                   ),
-                )
-                .animate()
-                .fadeIn(duration: 400.ms, delay: 450.ms),
-                
+                ).animate().fadeIn(duration: 400.ms, delay: 450.ms),
+
                 const SizedBox(height: 4),
-                
+
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(20),
@@ -364,14 +435,15 @@ class _ResultScreenState extends State<ResultScreen> {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                )
-                .animate()
-                .fadeIn(duration: 400.ms, delay: 600.ms),
-                
+                ).animate().fadeIn(duration: 400.ms, delay: 600.ms),
+
                 const SizedBox(height: 8),
-                
+
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: AppTheme.secondaryColor,
                     borderRadius: BorderRadius.circular(20),
@@ -384,13 +456,11 @@ class _ResultScreenState extends State<ResultScreen> {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                )
-                .animate()
-                .fadeIn(duration: 400.ms, delay: 700.ms),
+                ).animate().fadeIn(duration: 400.ms, delay: 700.ms),
               ],
             ),
           ),
-          
+
           // Contenu principal
           Expanded(
             child: SingleChildScrollView(
@@ -399,94 +469,103 @@ class _ResultScreenState extends State<ResultScreen> {
                 children: [
                   // Carte d'information du fichier moderne
                   Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
-                          blurRadius: 20,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(14),
-                              decoration: BoxDecoration(
-                                gradient: AppTheme.primaryGradient,
-                                borderRadius: BorderRadius.circular(16),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppTheme.primaryColor.withValues(alpha: 0.3),
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
-                              ),
-                              child: const Icon(
-                                Icons.description,
-                                color: Colors.white,
-                                size: 28,
-                              ),
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.05),
+                              blurRadius: 20,
+                              offset: const Offset(0, 8),
                             ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    isEnglish ? 'Excel File Generated' : 'Fichier Excel généré',
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppTheme.textPrimary,
-                                    ),
+                          ],
+                        ),
+                        child: Column(
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(14),
+                                  decoration: BoxDecoration(
+                                    gradient: AppTheme.primaryGradient,
+                                    borderRadius: BorderRadius.circular(16),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: AppTheme.primaryColor.withValues(
+                                          alpha: 0.3,
+                                        ),
+                                        blurRadius: 10,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    widget.filePath.split('/').last,
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: AppTheme.textSecondary,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                                  child: const Icon(
+                                    Icons.description,
+                                    color: Colors.white,
+                                    size: 28,
                                   ),
-                                ],
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        isEnglish
+                                            ? 'Excel File Generated'
+                                            : 'Fichier Excel généré',
+                                        style: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppTheme.textPrimary,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        widget.filePath.split('/').last,
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          color: AppTheme.textSecondary,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 20),
+                            Container(
+                              width: double.infinity,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: OutlinedButton.icon(
+                                onPressed: _showSurveySummary,
+                                icon: const Icon(Icons.visibility),
+                                label: Text(
+                                  isEnglish ? 'View Summary' : 'Voir le résumé',
+                                ),
+                                style: OutlinedButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 14,
+                                  ),
+                                ),
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 20),
-                        Container(
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: OutlinedButton.icon(
-                            onPressed: _showSurveySummary,
-                            icon: const Icon(Icons.visibility),
-                            label: Text(isEnglish ? 'View Summary' : 'Voir le résumé'),
-                            style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                  .animate()
-                  .fadeIn(duration: 400.ms, delay: 200.ms)
-                  .slideY(begin: 0.1, end: 0),
-                  
+                      )
+                      .animate()
+                      .fadeIn(duration: 400.ms, delay: 200.ms)
+                      .slideY(begin: 0.1, end: 0),
+
                   const SizedBox(height: 24),
-                  
+
                   // Options d'export
                   Text(
                     isEnglish ? 'Export Options' : "Options d'export",
@@ -495,128 +574,152 @@ class _ResultScreenState extends State<ResultScreen> {
                       fontWeight: FontWeight.bold,
                       color: AppTheme.textPrimary,
                     ),
-                  )
-                  .animate()
-                  .fadeIn(duration: 400.ms, delay: 300.ms),
-                  
+                  ).animate().fadeIn(duration: 400.ms, delay: 300.ms),
+
                   const SizedBox(height: 16),
-                  
+
                   // Bouton envoyer par email
                   Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      gradient: AppTheme.primaryGradient,
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppTheme.primaryColor.withValues(alpha: 0.4),
-                          blurRadius: 15,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    child: ElevatedButton.icon(
-                      onPressed: _isSendingEmail ? null : _sendEmail,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        shadowColor: Colors.transparent,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                      ),
-                      icon: _isSendingEmail
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16),
+                          gradient: AppTheme.primaryGradient,
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppTheme.primaryColor.withValues(
+                                alpha: 0.4,
                               ),
-                            )
-                          : const Icon(Icons.email),
-                      label: Text(_isSendingEmail 
-                          ? (isEnglish ? 'Sending...' : 'Envoi en cours...')
-                          : (isEnglish ? 'Send by Email' : 'Envoyer par Email')),
-                    ),
-                  )
-                  .animate()
-                  .fadeIn(duration: 400.ms, delay: 400.ms)
-                  .slideY(begin: 0.1, end: 0),
-                  
+                              blurRadius: 15,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        child: ElevatedButton.icon(
+                          onPressed: _isSendingEmail ? null : _sendEmail,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            shadowColor: Colors.transparent,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                          ),
+                          icon: _isSendingEmail
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Icon(Icons.email),
+                          label: Text(
+                            _isSendingEmail
+                                ? (isEnglish
+                                      ? 'Sending...'
+                                      : 'Envoi en cours...')
+                                : (isEnglish
+                                      ? 'Send by Email'
+                                      : 'Envoyer par Email'),
+                          ),
+                        ),
+                      )
+                      .animate()
+                      .fadeIn(duration: 400.ms, delay: 400.ms)
+                      .slideY(begin: 0.1, end: 0),
+
                   const SizedBox(height: 12),
-                  
+
                   // Bouton partager
                   Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppTheme.primaryColor, width: 2),
-                    ),
-                    child: OutlinedButton.icon(
-                      onPressed: _isSharing ? null : _shareFile,
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        foregroundColor: AppTheme.primaryColor,
-                      ),
-                      icon: _isSharing
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : const Icon(Icons.share),
-                      label: Text(_isSharing 
-                          ? (isEnglish ? 'Sharing...' : 'Partage en cours...')
-                          : (isEnglish ? 'Share File' : 'Partager le fichier')),
-                    ),
-                  )
-                  .animate()
-                  .fadeIn(duration: 400.ms, delay: 500.ms)
-                  .slideY(begin: 0.1, end: 0),
-                  
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: AppTheme.primaryColor,
+                            width: 2,
+                          ),
+                        ),
+                        child: OutlinedButton.icon(
+                          onPressed: _isSharing ? null : _shareFile,
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            foregroundColor: AppTheme.primaryColor,
+                          ),
+                          icon: _isSharing
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.share),
+                          label: Text(
+                            _isSharing
+                                ? (isEnglish
+                                      ? 'Sharing...'
+                                      : 'Partage en cours...')
+                                : (isEnglish
+                                      ? 'Share File'
+                                      : 'Partager le fichier'),
+                          ),
+                        ),
+                      )
+                      .animate()
+                      .fadeIn(duration: 400.ms, delay: 500.ms)
+                      .slideY(begin: 0.1, end: 0),
+
                   const SizedBox(height: 30),
-                  
+
                   // Bouton retour à l'accueil
                   Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      gradient: const LinearGradient(
-                        colors: [AppTheme.secondaryColor, Color(0xFFD97706)],
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppTheme.secondaryColor.withValues(alpha: 0.4),
-                          blurRadius: 15,
-                          offset: const Offset(0, 6),
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16),
+                          gradient: const LinearGradient(
+                            colors: [
+                              AppTheme.secondaryColor,
+                              Color(0xFFD97706),
+                            ],
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppTheme.secondaryColor.withValues(
+                                alpha: 0.4,
+                              ),
+                              blurRadius: 15,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        Navigator.pushAndRemoveUntil(
-                          context,
-                          MaterialPageRoute(builder: (context) => const HomeScreen()),
-                          (route) => false,
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        shadowColor: Colors.transparent,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                      ),
-                      icon: const Icon(Icons.home),
-                      label: Text(isEnglish ? 'Back to Home' : 'Retour à l\'accueil'),
-                    ),
-                  )
-                  .animate()
-                  .fadeIn(duration: 400.ms, delay: 600.ms)
-                  .slideY(begin: 0.1, end: 0),
+                        child: ElevatedButton.icon(
+                          onPressed: () {
+                            Navigator.pushAndRemoveUntil(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const HomeScreen(),
+                              ),
+                              (route) => false,
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            shadowColor: Colors.transparent,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                          ),
+                          icon: const Icon(Icons.home),
+                          label: Text(
+                            isEnglish ? 'Back to Home' : 'Retour à l\'accueil',
+                          ),
+                        ),
+                      )
+                      .animate()
+                      .fadeIn(duration: 400.ms, delay: 600.ms)
+                      .slideY(begin: 0.1, end: 0),
                 ],
               ),
             ),
           ),
-          
+
           // Footer
           const AppFooter(),
         ],

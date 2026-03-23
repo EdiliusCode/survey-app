@@ -12,7 +12,7 @@ import 'result_screen.dart';
 
 class SurveyScreen extends StatefulWidget {
   final Department department;
-  
+
   const SurveyScreen({super.key, required this.department});
 
   @override
@@ -31,10 +31,12 @@ class _SurveyScreenState extends State<SurveyScreen> {
   @override
   void initState() {
     super.initState();
-    _questions = getQuestionsByDepartment(widget.department.id)[widget.department.id] ?? [];
+    _questions =
+        getQuestionsByDepartment(widget.department.id)[widget.department.id] ??
+        [];
     // Listen to locale changes
     LocalizationService().localeNotifier.addListener(_onLocaleChanged);
-    
+
     // Vérifier s'il y a déjà des réponses pour ce département et cette date
     _checkForPreviousAnswers();
   }
@@ -52,15 +54,15 @@ class _SurveyScreenState extends State<SurveyScreen> {
 
   Future<void> _checkForPreviousAnswers() async {
     final hasPrevious = await HistoryService.hasDepartmentSurveyForDate(
-      widget.department.name, 
-      _auditDate
+      widget.department.name,
+      _auditDate,
     );
-    
+
     if (mounted) {
       setState(() {
         _hasPreviousAnswers = hasPrevious;
       });
-      
+
       if (_hasPreviousAnswers) {
         _showOverwriteConfirmation();
       }
@@ -69,15 +71,17 @@ class _SurveyScreenState extends State<SurveyScreen> {
 
   void _showOverwriteConfirmation() {
     final isEnglish = LocalizationService().isEnglish;
-    
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(isEnglish ? 'Previous Survey Found' : 'Survey Précédent Trouvé'),
+        title: Text(
+          isEnglish ? 'Previous Survey Found' : 'Survey Précédent Trouvé',
+        ),
         content: Text(
-          isEnglish 
+          isEnglish
               ? 'A survey for this department on ${_auditDate.toString().split(' ')[0]} already exists. Do you want to overwrite it?'
-              : 'Un survey pour ce département le ${_auditDate.toString().split(' ')[0]} existe déjà. Voulez-vous l\'écraser ?'
+              : 'Un survey pour ce département le ${_auditDate.toString().split(' ')[0]} existe déjà. Voulez-vous l\'écraser ?',
         ),
         actions: [
           TextButton(
@@ -101,12 +105,14 @@ class _SurveyScreenState extends State<SurveyScreen> {
   }
 
   Future<void> _loadPreviousAnswers() async {
-    final history = await HistoryService.getSurveyHistoryByDepartment(widget.department.name);
+    final history = await HistoryService.getSurveyHistoryByDepartment(
+      widget.department.name,
+    );
     final previousSurvey = history.firstWhere(
-      (survey) => 
-        survey.submittedAt.day == _auditDate.day &&
-        survey.submittedAt.month == _auditDate.month &&
-        survey.submittedAt.year == _auditDate.year,
+      (survey) =>
+          survey.submittedAt.day == _auditDate.day &&
+          survey.submittedAt.month == _auditDate.month &&
+          survey.submittedAt.year == _auditDate.year,
       orElse: () => SurveyHistory(
         id: '',
         departmentName: '',
@@ -117,7 +123,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
         auditDate: '',
       ),
     );
-    
+
     if (previousSurvey.id.isNotEmpty) {
       setState(() {
         _answers.clear();
@@ -148,7 +154,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
 
   Future<void> _submitSurvey() async {
     setState(() => _isLoading = true);
-    
+
     try {
       // Generate Excel file
       String filePath = await ExcelService.exportSurveyToExcel(
@@ -156,7 +162,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
         _questions,
         _answers,
       );
-      
+
       // Save to history
       final survey = SurveyHistory(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -167,26 +173,25 @@ class _SurveyScreenState extends State<SurveyScreen> {
         answers: _answers,
         auditDate: _auditDate.toString().split(' ')[0],
       );
-      
+
       await HistoryService.saveSurvey(survey);
-      
+
       if (mounted) {
         Navigator.pushReplacement(
           context,
           PageRouteBuilder(
-            pageBuilder: (context, animation, secondaryAnimation) => ResultScreen(
-              departmentName: widget.department.name,
-              filePath: filePath,
-              questions: _questions,
-              answers: _answers,
-              auditDate: _auditDate.toString().split(' ')[0],
-            ),
-            transitionsBuilder: (context, animation, secondaryAnimation, child) {
-              return FadeTransition(
-                opacity: animation,
-                child: child,
-              );
-            },
+            pageBuilder: (context, animation, secondaryAnimation) =>
+                ResultScreen(
+                  departmentName: widget.department.name,
+                  filePath: filePath,
+                  questions: _questions,
+                  answers: _answers,
+                  auditDate: _auditDate.toString().split(' ')[0],
+                ),
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  return FadeTransition(opacity: animation, child: child);
+                },
           ),
         );
       }
@@ -194,7 +199,9 @@ class _SurveyScreenState extends State<SurveyScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${LocalizationService().isEnglish ? "Error" : "Erreur"}: $e'),
+            content: Text(
+              '${LocalizationService().isEnglish ? "Error" : "Erreur"}: $e',
+            ),
             backgroundColor: AppTheme.errorColor,
           ),
         );
@@ -209,14 +216,19 @@ class _SurveyScreenState extends State<SurveyScreen> {
   @override
   Widget build(BuildContext context) {
     final isEnglish = LocalizationService().isEnglish;
-    
+
     return Scaffold(
       body: Column(
         children: [
           // En-tête moderne avec gradient
           Container(
             width: double.infinity,
-            padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).padding.top + 10, 16, 20),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              MediaQuery.of(context).padding.top + 10,
+              16,
+              20,
+            ),
             decoration: BoxDecoration(
               gradient: AppTheme.primaryGradient,
               boxShadow: [
@@ -239,12 +251,16 @@ class _SurveyScreenState extends State<SurveyScreen> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: IconButton(
-                        icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 20),
+                        icon: const Icon(
+                          Icons.arrow_back_ios_new,
+                          color: Colors.white,
+                          size: 20,
+                        ),
                         onPressed: () => Navigator.pop(context),
                       ),
                     ),
                     const SizedBox(width: 12),
-                    
+
                     // Department icon
                     Container(
                       padding: const EdgeInsets.all(10),
@@ -258,14 +274,17 @@ class _SurveyScreenState extends State<SurveyScreen> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    
+
                     // Department name
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: AppTheme.secondaryColor,
                               borderRadius: BorderRadius.circular(4),
@@ -292,27 +311,46 @@ class _SurveyScreenState extends State<SurveyScreen> {
                         ],
                       ),
                     ),
-                    
-                    // Language indicator
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        isEnglish ? 'EN' : 'FR',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
+
+                    // Language toggle button
+                    GestureDetector(
+                      onTap: () => LocalizationService().toggleLanguage(),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.language, color: Colors.white, size: 16),
+                            const SizedBox(width: 4),
+                            Text(
+                              isEnglish ? 'FR' : 'EN',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
+                            ),
+                            const SizedBox(width: 2),
+                            Icon(
+                              Icons.swap_horiz,
+                              color: Colors.white.withValues(alpha: 0.7),
+                              size: 14,
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Progress indicator
                 SurveyProgressIndicator(
                   current: _currentPage + 1,
@@ -321,7 +359,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
               ],
             ),
           ),
-          
+
           // Questions with page view
           Expanded(
             child: PageView.builder(
@@ -336,7 +374,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
               },
             ),
           ),
-          
+
           // Navigation buttons
           Container(
             padding: const EdgeInsets.all(16),
@@ -408,12 +446,16 @@ class _SurveyScreenState extends State<SurveyScreen> {
                                   color: Colors.white,
                                 ),
                               )
-                            : Icon(_currentPage == _questions.length - 1 
-                                ? Icons.check 
-                                : Icons.arrow_forward),
-                        label: Text(_currentPage == _questions.length - 1 
-                            ? (isEnglish ? 'Submit' : 'Soumettre')
-                            : (isEnglish ? 'Next' : 'Suivant')),
+                            : Icon(
+                                _currentPage == _questions.length - 1
+                                    ? Icons.check
+                                    : Icons.arrow_forward,
+                              ),
+                        label: Text(
+                          _currentPage == _questions.length - 1
+                              ? (isEnglish ? 'Submit' : 'Soumettre')
+                              : (isEnglish ? 'Next' : 'Suivant'),
+                        ),
                       ),
                     ),
                   ),
@@ -421,7 +463,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
               ),
             ),
           ),
-          
+
           // Footer
           const AppFooter(),
         ],
@@ -431,7 +473,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
 
   Widget _buildQuestionPage(Question question, int index) {
     final isEnglish = LocalizationService().isEnglish;
-    
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -452,20 +494,17 @@ class _SurveyScreenState extends State<SurveyScreen> {
               ],
             ),
             child: Text(
-              '${isEnglish ? "Question" : "Question"} ${_currentPage + 1}',
+              '${isEnglish ? "Question" : "Question"} ${_currentPage + 1}/${_questions.length}',
               style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
               ),
             ),
-          )
-          .animate()
-          .fadeIn(duration: 300.ms)
-          .slideX(begin: -0.1, end: 0),
-          
+          ).animate().fadeIn(duration: 300.ms).slideX(begin: -0.1, end: 0),
+
           const SizedBox(height: 20),
-          
+
           // Question text
           Text(
             question.text,
@@ -475,12 +514,10 @@ class _SurveyScreenState extends State<SurveyScreen> {
               color: AppTheme.textPrimary,
               height: 1.3,
             ),
-          )
-          .animate()
-          .fadeIn(duration: 400.ms, delay: 100.ms),
-          
+          ).animate().fadeIn(duration: 400.ms, delay: 100.ms),
+
           const SizedBox(height: 28),
-          
+
           // Answer widget
           _buildAnswerWidget(question),
         ],
@@ -505,104 +542,111 @@ class _SurveyScreenState extends State<SurveyScreen> {
 
   Widget _buildSingleChoice(Question question) {
     final answers = question.predefinedAnswers ?? [];
-    
+
     return Column(
       children: answers.asMap().entries.map((entry) {
         final answer = entry.value;
         final isSelected = _answers[question.id] == answer;
-        
+
         return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () {
-                setState(() {
-                  _answers[question.id] = answer;
-                });
-              },
-              borderRadius: BorderRadius.circular(16),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                width: double.infinity,
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: isSelected 
-                      ? AppTheme.primaryColor 
-                      : Colors.white,
-                  border: Border.all(
-                    color: isSelected 
-                        ? AppTheme.primaryColor 
-                        : AppTheme.dividerColor,
-                    width: isSelected ? 2 : 1.5,
-                  ),
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () {
+                    setState(() {
+                      _answers[question.id] = answer;
+                    });
+                  },
                   borderRadius: BorderRadius.circular(16),
-                  boxShadow: isSelected ? [
-                    BoxShadow(
-                      color: AppTheme.primaryColor.withValues(alpha: 0.3),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ] : null,
-                ),
-                child: Row(
-                  children: [
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      width: 26,
-                      height: 26,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: isSelected 
-                            ? Colors.white 
-                            : Colors.transparent,
-                        border: Border.all(
-                          color: isSelected 
-                              ? Colors.white 
-                              : AppTheme.textLight,
-                          width: 2,
-                        ),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: isSelected ? AppTheme.primaryColor : Colors.white,
+                      border: Border.all(
+                        color: isSelected
+                            ? AppTheme.primaryColor
+                            : AppTheme.dividerColor,
+                        width: isSelected ? 2 : 1.5,
                       ),
-                      child: isSelected
-                          ? const Icon(
-                              Icons.check,
-                              size: 16,
-                              color: AppTheme.primaryColor,
-                            )
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: isSelected
+                          ? [
+                              BoxShadow(
+                                color: AppTheme.primaryColor.withValues(
+                                  alpha: 0.3,
+                                ),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ]
                           : null,
                     ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Text(
-                        answer,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                          color: isSelected 
-                              ? Colors.white 
-                              : AppTheme.textPrimary,
+                    child: Row(
+                      children: [
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          width: 26,
+                          height: 26,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: isSelected
+                                ? Colors.white
+                                : Colors.transparent,
+                            border: Border.all(
+                              color: isSelected
+                                  ? Colors.white
+                                  : AppTheme.textLight,
+                              width: 2,
+                            ),
+                          ),
+                          child: isSelected
+                              ? const Icon(
+                                  Icons.check,
+                                  size: 16,
+                                  color: AppTheme.primaryColor,
+                                )
+                              : null,
                         ),
-                      ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Text(
+                            answer,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                              color: isSelected
+                                  ? Colors.white
+                                  : AppTheme.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
-        )
-        .animate()
-        .fadeIn(duration: 300.ms, delay: (entry.key * 80).ms)
-        .slideX(begin: 0.05, end: 0, duration: 300.ms, delay: (entry.key * 80).ms);
+            )
+            .animate()
+            .fadeIn(duration: 300.ms, delay: (entry.key * 80).ms)
+            .slideX(
+              begin: 0.05,
+              end: 0,
+              duration: 300.ms,
+              delay: (entry.key * 80).ms,
+            );
       }).toList(),
     );
   }
 
   Widget _buildYesNoChoice(Question question) {
     final isEnglish = LocalizationService().isEnglish;
-    final answers = isEnglish 
+    final answers = isEnglish
         ? ['Yes', 'No', 'Partially', 'N/A']
         : ['Oui', 'Non', 'Partiellement', 'N/A'];
-    
+
     return Column(
       children: [
         // Yes/No row
@@ -610,7 +654,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
           children: answers.take(2).map((answer) {
             final isSelected = _answers[question.id] == answer;
             final isYes = answer == (isEnglish ? 'Yes' : 'Oui');
-            
+
             return Expanded(
               child: Padding(
                 padding: EdgeInsets.only(
@@ -630,12 +674,16 @@ class _SurveyScreenState extends State<SurveyScreen> {
                       duration: const Duration(milliseconds: 200),
                       padding: const EdgeInsets.symmetric(vertical: 24),
                       decoration: BoxDecoration(
-                        color: isSelected 
-                            ? (isYes ? AppTheme.successColor : AppTheme.errorColor)
+                        color: isSelected
+                            ? (isYes
+                                  ? AppTheme.successColor
+                                  : AppTheme.errorColor)
                             : Colors.white,
                         border: Border.all(
-                          color: isSelected 
-                              ? (isYes ? AppTheme.successColor : AppTheme.errorColor)
+                          color: isSelected
+                              ? (isYes
+                                    ? AppTheme.successColor
+                                    : AppTheme.errorColor)
                               : AppTheme.dividerColor,
                           width: 2,
                         ),
@@ -646,9 +694,11 @@ class _SurveyScreenState extends State<SurveyScreen> {
                           Icon(
                             isYes ? Icons.check_circle : Icons.cancel,
                             size: 40,
-                            color: isSelected 
-                                ? Colors.white 
-                                : (isYes ? AppTheme.successColor : AppTheme.errorColor),
+                            color: isSelected
+                                ? Colors.white
+                                : (isYes
+                                      ? AppTheme.successColor
+                                      : AppTheme.errorColor),
                           ),
                           const SizedBox(height: 8),
                           Text(
@@ -656,8 +706,8 @@ class _SurveyScreenState extends State<SurveyScreen> {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: isSelected 
-                                  ? Colors.white 
+                              color: isSelected
+                                  ? Colors.white
                                   : AppTheme.textPrimary,
                             ),
                           ),
@@ -671,12 +721,12 @@ class _SurveyScreenState extends State<SurveyScreen> {
           }).toList(),
         ),
         const SizedBox(height: 12),
-        
+
         // Other options
         Row(
           children: answers.skip(2).map((answer) {
             final isSelected = _answers[question.id] == answer;
-            
+
             return Expanded(
               child: Padding(
                 padding: EdgeInsets.only(
@@ -695,12 +745,12 @@ class _SurveyScreenState extends State<SurveyScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       decoration: BoxDecoration(
-                        color: isSelected 
+                        color: isSelected
                             ? AppTheme.primaryColor.withValues(alpha: 0.1)
                             : Colors.white,
                         border: Border.all(
-                          color: isSelected 
-                              ? AppTheme.primaryColor 
+                          color: isSelected
+                              ? AppTheme.primaryColor
                               : AppTheme.dividerColor,
                           width: isSelected ? 2 : 1.5,
                         ),
@@ -712,8 +762,8 @@ class _SurveyScreenState extends State<SurveyScreen> {
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
-                            color: isSelected 
-                                ? AppTheme.primaryColor 
+                            color: isSelected
+                                ? AppTheme.primaryColor
                                 : AppTheme.textPrimary,
                           ),
                         ),
@@ -731,7 +781,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
 
   Widget _buildTextInput(Question question) {
     final isEnglish = LocalizationService().isEnglish;
-    
+
     return TextFormField(
       initialValue: _answers[question.id] ?? '',
       onChanged: (value) {
@@ -741,7 +791,9 @@ class _SurveyScreenState extends State<SurveyScreen> {
       },
       maxLines: 5,
       decoration: InputDecoration(
-        hintText: isEnglish ? 'Enter your answer...' : 'Entrez votre réponse...',
+        hintText: isEnglish
+            ? 'Enter your answer...'
+            : 'Entrez votre réponse...',
         filled: true,
         fillColor: Colors.white,
         border: OutlineInputBorder(
@@ -758,10 +810,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
         ),
         contentPadding: const EdgeInsets.all(18),
       ),
-    )
-    .animate()
-    .fadeIn(duration: 300.ms)
-    .slideY(begin: 0.1, end: 0);
+    ).animate().fadeIn(duration: 300.ms).slideY(begin: 0.1, end: 0);
   }
 
   Widget _buildRating(Question question) {
@@ -770,58 +819,63 @@ class _SurveyScreenState extends State<SurveyScreen> {
       children: List.generate(5, (index) {
         final rating = index + 1;
         final isSelected = _answers[question.id] == rating;
-        
+
         return Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: () {
-              setState(() {
-                _answers[question.id] = rating;
-              });
-            },
-            borderRadius: BorderRadius.circular(16),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                gradient: isSelected 
-                    ? AppTheme.primaryGradient
-                    : null,
-                color: isSelected ? null : Colors.white,
-                border: Border.all(
-                  color: isSelected 
-                      ? AppTheme.primaryColor 
-                      : AppTheme.dividerColor,
-                  width: 2,
-                ),
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () {
+                  setState(() {
+                    _answers[question.id] = rating;
+                  });
+                },
                 borderRadius: BorderRadius.circular(16),
-                boxShadow: isSelected ? [
-                  BoxShadow(
-                    color: AppTheme.primaryColor.withValues(alpha: 0.4),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    gradient: isSelected ? AppTheme.primaryGradient : null,
+                    color: isSelected ? null : Colors.white,
+                    border: Border.all(
+                      color: isSelected
+                          ? AppTheme.primaryColor
+                          : AppTheme.dividerColor,
+                      width: 2,
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: isSelected
+                        ? [
+                            BoxShadow(
+                              color: AppTheme.primaryColor.withValues(
+                                alpha: 0.4,
+                              ),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ]
+                        : null,
                   ),
-                ] : null,
-              ),
-              child: Center(
-                child: Text(
-                  '$rating',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: isSelected 
-                        ? Colors.white 
-                        : AppTheme.textPrimary,
+                  child: Center(
+                    child: Text(
+                      '$rating',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: isSelected ? Colors.white : AppTheme.textPrimary,
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ),
-        )
-        .animate()
-        .fadeIn(duration: 200.ms, delay: (index * 50).ms)
-        .scale(begin: const Offset(0.8, 0.8), end: const Offset(1, 1), duration: 200.ms, delay: (index * 50).ms);
+            )
+            .animate()
+            .fadeIn(duration: 200.ms, delay: (index * 50).ms)
+            .scale(
+              begin: const Offset(0.8, 0.8),
+              end: const Offset(1, 1),
+              duration: 200.ms,
+              delay: (index * 50).ms,
+            );
       }),
     );
   }
@@ -829,12 +883,12 @@ class _SurveyScreenState extends State<SurveyScreen> {
   Widget _buildMultipleChoice(Question question) {
     final answers = question.predefinedAnswers ?? [];
     final selectedAnswers = _answers[question.id] as List<String>? ?? [];
-    
+
     return Column(
       children: answers.asMap().entries.map((entry) {
         final answer = entry.value;
         final isSelected = selectedAnswers.contains(answer);
-        
+
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Material(
@@ -857,12 +911,12 @@ class _SurveyScreenState extends State<SurveyScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: isSelected 
+                  color: isSelected
                       ? AppTheme.primaryColor.withValues(alpha: 0.1)
                       : Colors.white,
                   border: Border.all(
-                    color: isSelected 
-                        ? AppTheme.primaryColor 
+                    color: isSelected
+                        ? AppTheme.primaryColor
                         : AppTheme.dividerColor,
                     width: isSelected ? 2 : 1.5,
                   ),
@@ -876,12 +930,12 @@ class _SurveyScreenState extends State<SurveyScreen> {
                       height: 26,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(8),
-                        color: isSelected 
-                            ? AppTheme.primaryColor 
+                        color: isSelected
+                            ? AppTheme.primaryColor
                             : Colors.transparent,
                         border: Border.all(
-                          color: isSelected 
-                              ? AppTheme.primaryColor 
+                          color: isSelected
+                              ? AppTheme.primaryColor
                               : AppTheme.textLight,
                           width: 2,
                         ),
@@ -910,9 +964,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
               ),
             ),
           ),
-        )
-        .animate()
-        .fadeIn(duration: 300.ms, delay: (entry.key * 80).ms);
+        ).animate().fadeIn(duration: 300.ms, delay: (entry.key * 80).ms);
       }).toList(),
     );
   }

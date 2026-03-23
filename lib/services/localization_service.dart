@@ -5,15 +5,37 @@ class LocalizationService {
   factory LocalizationService() => _instance;
   LocalizationService._internal();
 
-  // Use ValueNotifier to notify widgets of locale changes
-  final ValueNotifier<Locale> _localeNotifier = ValueNotifier<Locale>(const Locale('fr', 'FR'));
+  static const List<Locale> _supportedLocales = [
+    Locale('fr', 'FR'),
+    Locale('en', 'US'),
+  ];
+
+  static Locale _detectDeviceLocale() {
+    final deviceLocale = WidgetsBinding.instance.platformDispatcher.locale;
+
+    for (final supportedLocale in _supportedLocales) {
+      if (supportedLocale.languageCode == deviceLocale.languageCode) {
+        return supportedLocale;
+      }
+    }
+
+    return const Locale('fr', 'FR');
+  }
+
+  final ValueNotifier<Locale> _localeNotifier = ValueNotifier<Locale>(
+    _detectDeviceLocale(),
+  );
 
   Locale get locale => _localeNotifier.value;
-  
+
   ValueNotifier<Locale> get localeNotifier => _localeNotifier;
 
+  List<Locale> get supportedLocales => _supportedLocales;
+
   void setLocale(Locale locale) {
-    _localeNotifier.value = locale;
+    if (_supportedLocales.contains(locale)) {
+      _localeNotifier.value = locale;
+    }
   }
 
   void toggleLanguage() {
@@ -112,23 +134,19 @@ class AppTranslations {
       'department': 'Department',
     },
     // Splash Screen
-    'fr_splash': {
-      'loading': 'Chargement...',
-    },
-    'en_splash': {
-      'loading': 'Loading...',
-    },
+    'fr_splash': {'loading': 'Chargement...'},
+    'en_splash': {'loading': 'Loading...'},
   };
 
   static String get(String key) {
     final isEnglish = LocalizationService().isEnglish;
     final lang = isEnglish ? 'en' : 'fr';
-    
+
     // Try language-specific key first
     if (_translations['${lang}_$key'] != null) {
       return _translations['${lang}_$key']![key] ?? key;
     }
-    
+
     // Fallback to common translations
     return _translations[lang]?[key] ?? key;
   }
@@ -137,11 +155,11 @@ class AppTranslations {
     final isEnglish = LocalizationService().isEnglish;
     final lang = isEnglish ? 'en' : 'fr';
     final fullKey = '${lang}_$context';
-    
+
     if (_translations[fullKey] != null) {
       return _translations[fullKey]![key] ?? key;
     }
-    
+
     return _translations[lang]?[key] ?? key;
   }
 }
@@ -149,5 +167,6 @@ class AppTranslations {
 // Helper extension for easier access
 extension LocalizationExtension on BuildContext {
   String tr(String key) => AppTranslations.get(key);
-  String trContext(String context, String key) => AppTranslations.getWithContext(context, key);
+  String trContext(String context, String key) =>
+      AppTranslations.getWithContext(context, key);
 }
